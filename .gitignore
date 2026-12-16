@@ -1,0 +1,23 @@
+# Environment variables & local secrets
+.env
+.env.local
+
+# Generated SQLite database files (must not be committed or submitted)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Compiled Go binaries & test artifacts
+bin/
+*.exe
+*.out
+*.test
+coverage.txt
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
