@@ -2,6 +2,7 @@ package config
 
 import (
 	"bufio"
+	"log"
 	"os"
 	"strconv"
 	"strings"
@@ -97,6 +98,9 @@ func loadDotEnv(path string) {
 		if key != "" && os.Getenv(key) == "" {
 			_ = os.Setenv(key, val)
 		}
+	}
+	if err := scanner.Err(); err != nil {
+		log.Printf("[config] warning: failed to read %s: %v", path, err)
 	}
 }
 

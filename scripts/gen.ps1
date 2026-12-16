@@ -8,4 +8,9 @@ protoc `
   -I proto `
   proto/catalog.proto
 
+if ($LASTEXITCODE -ne 0) {
+  Write-Error "protoc failed with exit code $LASTEXITCODE"
+  exit $LASTEXITCODE
+}
+
 Write-Host "Successfully generated gRPC stubs in gen/catalogpb/" -ForegroundColor Green
