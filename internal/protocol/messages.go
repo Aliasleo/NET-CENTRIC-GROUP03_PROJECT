@@ -69,14 +69,15 @@ const (
 )
 
 type TCPMessage struct {
-	Type    string `json:"type"`
-	Token   string `json:"token,omitempty"`
-	UserID  int64  `json:"user_id,omitempty"`
-	MangaID string `json:"manga_id,omitempty"`
-	Status  string `json:"status,omitempty"`
-	Chapter int    `json:"chapter,omitempty"`
-	Version int64  `json:"version,omitempty"`
-	Error   string `json:"error,omitempty"`
+	Type      string `json:"type"`
+	Token     string `json:"token,omitempty"`
+	SessionID string `json:"session_id,omitempty"`
+	UserID    int64  `json:"user_id,omitempty"`
+	MangaID   string `json:"manga_id,omitempty"`
+	Status    string `json:"status,omitempty"`
+	Chapter   int    `json:"chapter,omitempty"`
+	Version   int64  `json:"version,omitempty"`
+	Error     string `json:"error,omitempty"`
 }
 
 // ===== UDP New-Chapter Notification Datagrams =====

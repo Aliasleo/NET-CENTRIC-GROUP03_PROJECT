@@ -18,7 +18,7 @@ type Server struct {
 	adminAPIKey string
 
 	// Hooks populated in Milestone 4 for TCP progress sync and UDP chapter alerts.
-	OnProgressUpdated func(userID int64, entry protocol.LibraryEntryDTO)
+	OnProgressUpdated func(userID int64, excludeSessionID string, entry protocol.LibraryEntryDTO)
 	OnChapterReleased func(manga protocol.MangaDTO)
 	WSHandler         gin.HandlerFunc
 }
@@ -328,7 +328,7 @@ func (s *Server) handleUpdateProgress(c *gin.Context) {
 
 	dto := toLibraryDTO(updated, manga.Title, manga.TotalChapters)
 	if s.OnProgressUpdated != nil {
-		s.OnProgressUpdated(userID, dto)
+		s.OnProgressUpdated(userID, strings.TrimSpace(c.GetHeader("X-Session-ID")), dto)
 	}
 
 	c.JSON(http.StatusOK, dto)

@@ -5,6 +5,7 @@ go 1.27.1
 require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
+	github.com/gorilla/websocket v1.5.3
 	golang.org/x/crypto v0.61.0
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12

@@ -30,7 +30,32 @@ func main() {
 	defer catalogClient.Close()
 
 	authSvc := backend.NewAuthService(cfg.JWTSecret, cfg.JWTExpiryHours)
+
+	// Start TCP Progress Sync Hub (F03)
+	tcpHub := backend.NewTCPHub(authSvc)
+	if err := tcpHub.Listen(cfg.TCPAddr); err != nil {
+		log.Fatalf("[backend] failed to start TCP listener on %s: %v", cfg.TCPAddr, err)
+	}
+	defer tcpHub.Close()
+	go tcpHub.Serve()
+
+	// Start UDP Chapter Notification Hub (F04)
+	udpHub := backend.NewUDPHub(authSvc)
+	if err := udpHub.Listen(cfg.UDPAddr); err != nil {
+		log.Fatalf("[backend] failed to start UDP listener on %s: %v", cfg.UDPAddr, err)
+	}
+	defer udpHub.Close()
+	go udpHub.Serve()
+
+	// Initialize WebSocket Discussion Hub (F05)
+	wsHub := backend.NewWSHub(authSvc)
+	defer wsHub.Close()
+
+	// Wire HTTP server with TCP, UDP, and WebSocket hubs
 	srv := backend.NewServer(store, authSvc, catalogClient, cfg.AdminAPIKey)
+	srv.OnProgressUpdated = tcpHub.BroadcastProgress
+	srv.OnChapterReleased = udpHub.BroadcastNewChapter
+	srv.WSHandler = wsHub.HandleWS
 
 	httpServer := &http.Server{
 		Addr:              cfg.HTTPAddr,
@@ -44,7 +69,10 @@ func main() {
 
 	go func() {
 		<-sigCh
-		log.Println("[backend] shutting down HTTP server...")
+		log.Println("[backend] shutting down HTTP, TCP, UDP, and WebSocket services...")
+		wsHub.Close()
+		_ = tcpHub.Close()
+		_ = udpHub.Close()
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		if err := httpServer.Shutdown(ctx); err != nil {
@@ -52,7 +80,8 @@ func main() {
 		}
 	}()
 
-	log.Printf("[backend] HTTP server listening on %s (gRPC catalog -> %s)", cfg.HTTPAddr, cfg.GRPCCatalogAddr)
+	log.Printf("[backend] HTTP/WS listening on %s | TCP on %s | UDP on %s | gRPC catalog -> %s",
+		cfg.HTTPAddr, tcpHub.Addr(), udpHub.Addr(), cfg.GRPCCatalogAddr)
 	if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatalf("[backend] HTTP serve error: %v", err)
 	}

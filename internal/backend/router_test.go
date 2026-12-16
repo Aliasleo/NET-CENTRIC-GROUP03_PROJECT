@@ -206,7 +206,7 @@ func TestPersonalLibraryProgressAndUserIsolation(t *testing.T) {
 
 	var hookUserID int64
 	var hookEntry protocol.LibraryEntryDTO
-	env.server.OnProgressUpdated = func(userID int64, entry protocol.LibraryEntryDTO) {
+	env.server.OnProgressUpdated = func(userID int64, _ string, entry protocol.LibraryEntryDTO) {
 		hookUserID = userID
 		hookEntry = entry
 	}
